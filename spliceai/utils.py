@@ -143,6 +143,9 @@ def is_record_valid(record):
 
 def get_seq(record, ann, wid):
     chrom = normalise_chrom(record.chrom, list(ann.ref_fasta.keys())[0])
+    # make sure the same chrM notation as the reference fasta is used
+    if 'M' in chrom:
+        chrom = correct_chr_M(ann)
     try:
         seq = ann.ref_fasta[chrom][
             record.pos - wid // 2 - 1: record.pos + wid // 2
@@ -151,6 +154,20 @@ def get_seq(record, ann, wid):
         logging.warning('Skipping record (fasta issue): {}'.format(record))
         return ""
     return seq
+
+def correct_chr_M(ann):
+    possible_chroms = list(ann.ref_fasta.keys())
+    if "chrM" in possible_chroms:
+        return "chrM"
+    elif "chrMT" in possible_chroms:
+        return "chrMT"
+    elif "MT" in possible_chroms:
+        return "MT"
+    elif "M" in possible_chroms:
+        return "M"
+    else:
+        logging.error("No valid chromosome M found in reference fasta.")
+        return None
 
 
 def is_valid_alt_record(record, alt_ix):
