@@ -172,7 +172,7 @@ def run_spliceai_batched(args, ann,devices,mem_per_logical):
             sys.exit(1) 
         if len(exit_codes) == len(worker_servers + [reader] + worker_clients):
             break
-        time.sleep(30)
+        time.sleep(0.5)
 
     # readers sends finish signal to workers
     logging.info("Cleanup VCF reader")
